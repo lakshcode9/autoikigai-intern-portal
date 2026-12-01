@@ -1,36 +1,139 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Autoikigai Intern Portal
 
-## Getting Started
+Internal portal for managing intern applications, enrollments, and certificates.
 
-First, run the development server:
+**Live URL:** https://portal.autoikigai.space
+
+## Tech Stack
+
+- **Framework:** Next.js 15 (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS
+- **Database:** Supabase (PostgreSQL)
+- **Auth:** Supabase Auth
+- **Deployment:** Vercel
+
+## Setup
+
+### 1. Clone and install
+
+```bash
+cd autoikigai-intern-portal
+npm install
+```
+
+### 2. Set up Supabase
+
+1. Create a new Supabase project at [supabase.com](https://supabase.com)
+2. Run the migration in `supabase/migrations/001_initial_schema.sql`
+3. Enable Email auth in Authentication > Providers
+4. Configure email templates if needed
+
+### 3. Configure environment
+
+Copy `.env.example` to `.env.local` and fill in your values:
+
+```bash
+cp .env.example .env.local
+```
+
+Required variables:
+- `NEXT_PUBLIC_SUPABASE_URL` - Your Supabase project URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` - Your Supabase anon/public key
+
+### 4. Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Database Schema
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Tables
 
-## Learn More
+- **profiles** - User profiles extending Supabase auth
+- **cohorts** - Groups of interns (e.g., "December 2026 Cohort")
+- **enrollments** - Links interns to cohorts
+- **projects** - Project definitions (e.g., "AI Research Assistant")
+- **milestones** - Steps within a project
+- **submissions** - Intern milestone submissions
+- **certificates** - Issued certificates
 
-To learn more about Next.js, take a look at the following resources:
+### Roles
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `applicant` - Default role for new registrations
+- `intern` - Approved interns
+- `admin` - Can review applications and manage portal
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Application Status
 
-## Deploy on Vercel
+- `pending` - Awaiting review
+- `approved` - Application accepted
+- `rejected` - Application not accepted
+- `active` - Currently interning
+- `completed` - Finished internship
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Admin Setup
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To make a user an admin, run this SQL in Supabase:
+
+```sql
+UPDATE profiles SET role = 'admin' WHERE email = 'your-email@example.com';
+```
+
+## Deployment
+
+### Vercel
+
+1. Push to GitHub
+2. Import to Vercel
+3. Add environment variables
+4. Deploy
+
+### Custom Domain
+
+Configure `portal.autoikigai.space` in Vercel:
+1. Go to Project Settings > Domains
+2. Add `portal.autoikigai.space`
+3. Update DNS records as instructed
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── (auth)/           # Login, register, forgot password
+│   ├── (dashboard)/      # Protected intern dashboard
+│   ├── admin/            # Admin dashboard
+│   ├── auth/callback/    # Auth redirect handler
+│   └── verify/           # Public certificate verification
+├── components/
+│   └── dashboard/        # Dashboard components
+├── lib/
+│   └── supabase/         # Supabase client utilities
+└── middleware.ts         # Auth middleware
+```
+
+## Features
+
+### Public
+- Landing page with application CTA
+- Login / Register / Forgot password
+- Certificate verification
+
+### Intern Dashboard
+- Application status
+- Profile management
+- (Post-approval) Project milestones and submissions
+
+### Admin Dashboard
+- Application review
+- Cohort management
+- Submission review
+- Certificate issuance
+
+## License
+
+Private - Autoikigai
