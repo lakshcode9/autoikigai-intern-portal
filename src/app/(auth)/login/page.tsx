@@ -9,7 +9,7 @@ import { Loader2 } from "lucide-react";
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") || "/dashboard";
+  const redirectParam = searchParams.get("redirect");
   
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,18 +22,30 @@ function LoginForm() {
     setLoading(true);
 
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
 
-    if (error) {
-      setError(error.message);
+    if (authError) {
+      setError(authError.message);
       setLoading(false);
       return;
     }
 
-    router.push(redirect);
+    // Check user role to determine redirect
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", authData.user.id)
+      .single();
+
+    // Admins go to /admin, interns go to /dashboard (or redirect param)
+    const destination = profile?.role === "admin" 
+      ? "/admin" 
+      : (redirectParam || "/dashboard");
+
+    router.push(destination);
     router.refresh();
   };
 

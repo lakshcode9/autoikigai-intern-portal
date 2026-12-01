@@ -51,11 +51,37 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Redirect authenticated users away from auth pages
-  if (user && isAuthPage) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
-    return NextResponse.redirect(url);
+  // For authenticated users, check role for proper routing
+  if (user) {
+    // Fetch user role
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+    
+    const isAdmin = profile?.role === "admin";
+
+    // Redirect authenticated users away from auth pages
+    if (isAuthPage) {
+      const url = request.nextUrl.clone();
+      url.pathname = isAdmin ? "/admin" : "/dashboard";
+      return NextResponse.redirect(url);
+    }
+
+    // Redirect admins from intern dashboard to admin dashboard
+    if (isAdmin && isDashboardPage) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/admin";
+      return NextResponse.redirect(url);
+    }
+
+    // Redirect non-admins from admin pages to intern dashboard
+    if (!isAdmin && isAdminPage) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/dashboard";
+      return NextResponse.redirect(url);
+    }
   }
 
   return supabaseResponse;
